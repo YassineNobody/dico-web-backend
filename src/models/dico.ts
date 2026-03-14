@@ -3,8 +3,10 @@ import sequelize from "../config/database";
 import { IDico, WordType } from "../interfaces/dico/dico";
 import User from "./user";
 
-interface DicoCreationAttributes
-  extends Optional<IDico, "id" | "uuid" | "createdAt"> {}
+interface DicoCreationAttributes extends Optional<
+  IDico,
+  "id" | "uuid" | "createdAt"
+> {}
 
 class Dico extends Model<IDico, DicoCreationAttributes> implements IDico {
   public id!: number;
@@ -17,6 +19,7 @@ class Dico extends Model<IDico, DicoCreationAttributes> implements IDico {
   public normalizedWord!: string;
   public createdAt?: Date;
   public userId!: number;
+  public themes!: string[];
   public readonly user?: User;
 }
 
@@ -55,6 +58,11 @@ Dico.init(
       allowNull: false,
       validate: { len: [1, 255] },
     },
+    themes: {
+      type: DataTypes.ARRAY(DataTypes.STRING),
+      allowNull: false,
+      defaultValue: [],
+    },
     normalizedWord: {
       type: DataTypes.STRING,
       allowNull: false,
@@ -78,7 +86,7 @@ Dico.init(
         fields: ["userId", "normalizedWord", "targetLanguage"],
       },
     ],
-  }
+  },
 );
 
 export default Dico;

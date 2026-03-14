@@ -48,7 +48,7 @@ class WordGetterService {
   // 🔹 Récupère les mots publics visibles
   private async getVisiblePublicWords(
     user?: IUserSafe | null,
-    extraWhere: any = {}
+    extraWhere: any = {},
   ) {
     const whereUser = user ? { userId: { [Op.ne]: user.id } } : {};
 
@@ -112,7 +112,7 @@ class WordGetterService {
   // 🔁 Fusionne les mots (priorité utilisateur, suppression des doublons)
   private mergeWords(
     myWords: any[],
-    publicWords: any[]
+    publicWords: any[],
   ): (typeof myWords)[number][] {
     const map = new Map<string, any>();
 
@@ -158,7 +158,7 @@ class WordGetterService {
   public async getByLanguages(
     user: IUserSafe | null,
     sourceLang: "FR" | "AR",
-    targetLang: "FR" | "AR"
+    targetLang: "FR" | "AR",
   ) {
     const whereClause = {
       [Op.or]: [
@@ -199,7 +199,7 @@ class WordGetterService {
     user: IUserSafe | null,
     type: WordType,
     sourceLang: "FR" | "AR",
-    targetLang: "FR" | "AR"
+    targetLang: "FR" | "AR",
   ) {
     const whereClause = {
       wordType: type,
@@ -239,7 +239,7 @@ class WordGetterService {
   public async countByLanguages(
     user: IUserSafe | null,
     sourceLang: "FR" | "AR",
-    targetLang: "FR" | "AR"
+    targetLang: "FR" | "AR",
   ) {
     const whereClause = {
       [Op.or]: [
@@ -349,6 +349,36 @@ class WordGetterService {
   public async clearAll(user: IUserSafe) {
     const deleted = await Dico.destroy({ where: { userId: user.id } });
     return { message: `🗑️ ${deleted} mots supprimés.` };
+  }
+  public async getWordsByTheme(theme: string, user: IUserSafe) {
+    const normalized = theme.trim().toLowerCase();
+
+    return await Dico.findAll({
+      where: {
+        userId: user.id,
+        themes: {
+          [Op.contains]: [normalized],
+        },
+      },
+      order: [["createdAt", "ASC"]],
+    });
+  }
+
+  public async getAllThemes(user: IUserSafe) {
+    const words = await Dico.findAll({
+      where: { userId: user.id },
+      attributes: ["themes"],
+    });
+
+    const themesSet = new Set<string>();
+
+    for (const word of words) {
+      for (const theme of word.themes) {
+        themesSet.add(theme);
+      }
+    }
+
+    return Array.from(themesSet).sort();
   }
 }
 
