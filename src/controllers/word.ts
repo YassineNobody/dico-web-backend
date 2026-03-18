@@ -14,6 +14,8 @@ class WordGetterController {
     this.countByLanguages = this.countByLanguages.bind(this);
     this.getLanguageByPair = this.getLanguageByPair.bind(this);
     this.clearAllWords = this.clearAllWords.bind(this);
+    this.getAllThemes = this.getAllThemes.bind(this);
+    this.getWordsByTheme = this.getWordsByTheme.bind(this);
   }
 
   public async getMyWords(req: Request, res: Response) {
@@ -67,7 +69,7 @@ class WordGetterController {
       const words = await this.wordGetterService.getByLanguages(
         req.user!,
         sourceLanguage,
-        targetLanguage
+        targetLanguage,
       );
       res.status(200).json(words);
       return;
@@ -90,7 +92,7 @@ class WordGetterController {
         req.user!,
         type,
         sourceLanguage,
-        targetLanguage
+        targetLanguage,
       );
       res.status(200).json(words);
       return;
@@ -111,7 +113,7 @@ class WordGetterController {
       const count = await this.wordGetterService.countByLanguages(
         req.user!,
         sourceLanguage,
-        targetLanguage
+        targetLanguage,
       );
       res.status(200).json({ count });
       return;
@@ -128,7 +130,7 @@ class WordGetterController {
   public async getLanguageByPair(req: Request, res: Response) {
     try {
       const languages = await this.wordGetterService.getLanguagePairs(
-        req.user!
+        req.user!,
       );
       res.status(200).json(languages);
       return;
@@ -146,6 +148,40 @@ class WordGetterController {
     try {
       const confirmation = await this.wordGetterService.clearAll(req.user!);
       res.status(200).json(confirmation);
+      return;
+    } catch (error: unknown) {
+      console.log(error);
+      res.status(500).json({
+        code: "INTERNAL_ERROR",
+        message: "Erreur interne du serveur",
+      });
+      return;
+    }
+  }
+
+  public async getWordsByTheme(req: Request, res: Response) {
+    try {
+      const theme = req.body.theme;
+      const words = await this.wordGetterService.getWordsByTheme(
+        theme,
+        req.user!,
+      );
+      res.status(200).json(words);
+      return;
+    } catch (error: unknown) {
+      console.log(error);
+      res.status(500).json({
+        code: "INTERNAL_ERROR",
+        message: "Erreur interne du serveur",
+      });
+      return;
+    }
+  }
+
+  public async getAllThemes(req: Request, res: Response) {
+    try {
+      const themes = await this.wordGetterService.getAllThemes(req.user!);
+      res.status(200).json(themes);
       return;
     } catch (error: unknown) {
       console.log(error);

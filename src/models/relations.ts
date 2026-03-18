@@ -1,15 +1,10 @@
-/**
- * 💡 Cette fonction initialise toutes les relations Sequelize
- * entre les différents modèles de l'application.
- * À appeler juste après l'import des modèles,
- * avant sequelize.sync() ou toute interaction avec la DB.
- */
-
 import Dico from "./dico";
 import User from "./user";
 import Settings from "./settings";
 import Learn from "./learn";
 import LearnCategory from "./learnCategory";
+import Folder from "./folder";
+import Text from "./textFolder";
 
 export const initRelations = () => {
   // 🔹 User → Dico
@@ -21,7 +16,7 @@ export const initRelations = () => {
   });
   Dico.belongsTo(User, { foreignKey: "userId", as: "user" });
 
-  // 🔹 User → Settings (1–1)
+  // 🔹 User → Settings
   User.hasOne(Settings, {
     foreignKey: "userId",
     as: "settings",
@@ -30,7 +25,31 @@ export const initRelations = () => {
   });
   Settings.belongsTo(User, { foreignKey: "userId", as: "user" });
 
-  // 🔹 LearnCategory → Learn (1–N)
+  // 🔹 User → Folder
+  User.hasMany(Folder, {
+    foreignKey: "userId",
+    as: "folders",
+    onDelete: "CASCADE",
+    onUpdate: "CASCADE",
+  });
+  Folder.belongsTo(User, {
+    foreignKey: "userId",
+    as: "user",
+  });
+
+  // 🔹 Folder → Text
+  Folder.hasMany(Text, {
+    foreignKey: "folderId",
+    as: "texts",
+    onDelete: "CASCADE",
+    onUpdate: "CASCADE",
+  });
+  Text.belongsTo(Folder, {
+    foreignKey: "folderId",
+    as: "folder",
+  });
+
+  // 🔹 LearnCategory → Learn
   LearnCategory.hasMany(Learn, {
     foreignKey: "categoryId",
     as: "learns",

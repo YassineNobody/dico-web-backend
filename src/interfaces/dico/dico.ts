@@ -19,7 +19,7 @@ export type IDico = {
   sourceWord: string;
   translationWord: string;
   normalizedWord: string;
-
+  themes: string[];
   // 🔹 Ajout de la relation
   userId: number; // FK vers User.id
 };
@@ -32,6 +32,7 @@ export type ICreateDico = {
   sourceWord: string;
   translationWord: string;
   normalizedWord?: string;
+  themes: string[];
 
   // 🔹 Ajout de la relation
   userId: number; // FK vers User.id

@@ -23,24 +23,24 @@ routerWord.post(
     body("wordType")
       .isIn(Object.values(WordType))
       .withMessage(
-        `wordType doit être l'un de : ${Object.values(WordType).join(", ")}`
+        `wordType doit être l'un de : ${Object.values(WordType).join(", ")}`,
       ),
     body("sourceWord")
       .isString()
       .notEmpty()
       .withMessage(
-        "sourceWord est requis et doit être une chaîne de caractères"
+        "sourceWord est requis et doit être une chaîne de caractères",
       ),
     body("translationWord")
       .isString()
       .notEmpty()
       .withMessage(
-        "translationWord est requis et doit être une chaîne de caractères"
+        "translationWord est requis et doit être une chaîne de caractères",
       ),
   ],
   verifyToken,
   validateSchemaFields,
-  ctxBase.createWord
+  ctxBase.createWord,
 );
 
 // ✅ Route pour importer plusieurs mots (tableau)
@@ -65,8 +65,8 @@ routerWord.post(
       .isIn(Object.values(WordType))
       .withMessage(
         `Chaque élément doit avoir un wordType parmi : ${Object.values(
-          WordType
-        ).join(", ")}`
+          WordType,
+        ).join(", ")}`,
       ),
 
     body("*.sourceWord")
@@ -81,7 +81,7 @@ routerWord.post(
   ],
   verifyToken,
   validateSchemaFields,
-  ctxBase.importWords
+  ctxBase.importWords,
 );
 
 routerWord.put(
@@ -100,7 +100,7 @@ routerWord.put(
       .optional()
       .isIn(Object.values(WordType))
       .withMessage(
-        `wordType doit être l'un de : ${Object.values(WordType).join(", ")}`
+        `wordType doit être l'un de : ${Object.values(WordType).join(", ")}`,
       ),
     body("sourceWord")
       .optional()
@@ -112,12 +112,12 @@ routerWord.put(
       .isString()
       .notEmpty()
       .withMessage(
-        "translationWord doit être une chaîne de caractères non vide"
+        "translationWord doit être une chaîne de caractères non vide",
       ),
   ],
   verifyToken,
   validateSchemaFields,
-  ctxBase.updateWord
+  ctxBase.updateWord,
 );
 
 routerWord.delete(
@@ -125,7 +125,7 @@ routerWord.delete(
   [param("uuid").isUUID().withMessage("uuid doit être un UUID valide")],
   verifyToken,
   validateSchemaFields,
-  ctxBase.deleteWord
+  ctxBase.deleteWord,
 );
 routerWord.delete("/clear/all", verifyToken, ctxSuper.clearAllWords);
 routerWord.get("/my-words", verifyToken, ctxSuper.getMyWords);
@@ -137,12 +137,12 @@ routerWord.get(
       .isString()
       .notEmpty()
       .withMessage(
-        "Le paramètre de requête 'q' est requis et doit être une chaîne de caractères"
+        "Le paramètre de requête 'q' est requis et doit être une chaîne de caractères",
       ),
   ],
   verifyToken,
   validateSchemaFields,
-  ctxSuper.searchWords
+  ctxSuper.searchWords,
 );
 
 routerWord.get(
@@ -152,20 +152,20 @@ routerWord.get(
       .isIn(["FR", "AR"])
       .optional()
       .withMessage(
-        "Le paramètre 'sourceLanguage' est requis et doit être 'FR' ou 'AR'"
+        "Le paramètre 'sourceLanguage' est requis et doit être 'FR' ou 'AR'",
       )
       .default("FR"),
     query("targetLanguage")
       .optional()
       .isIn(["FR", "AR"])
       .withMessage(
-        "Le paramètre 'targetLanguage' est requis et doit être 'FR' ou 'AR'"
+        "Le paramètre 'targetLanguage' est requis et doit être 'FR' ou 'AR'",
       )
       .default("AR"),
   ],
   isAuthenticate,
   validateSchemaFields,
-  ctxSuper.getByLanguages
+  ctxSuper.getByLanguages,
 );
 
 routerWord.get(
@@ -175,23 +175,23 @@ routerWord.get(
       .isIn(Object.values(WordType))
       .withMessage(
         `Le paramètre 'type' est requis et doit être l'un de : ${Object.values(
-          WordType
-        ).join(", ")}`
+          WordType,
+        ).join(", ")}`,
       ),
     query("sourceLanguage")
       .isIn(["FR", "AR"])
       .withMessage(
-        "Le paramètre 'sourceLanguage' est requis et doit être 'FR' ou 'AR'"
+        "Le paramètre 'sourceLanguage' est requis et doit être 'FR' ou 'AR'",
       ),
     query("targetLanguage")
       .isIn(["FR", "AR"])
       .withMessage(
-        "Le paramètre 'targetLanguage' est requis et doit être 'FR' ou 'AR'"
+        "Le paramètre 'targetLanguage' est requis et doit être 'FR' ou 'AR'",
       ),
   ],
   isAuthenticate,
   validateSchemaFields,
-  ctxSuper.getByType
+  ctxSuper.getByType,
 );
 
 routerWord.get(
@@ -200,19 +200,19 @@ routerWord.get(
     query("sourceLanguage")
       .isIn(["FR", "AR"])
       .withMessage(
-        "Le paramètre 'sourceLanguage' est requis et doit être 'FR' ou 'AR'"
+        "Le paramètre 'sourceLanguage' est requis et doit être 'FR' ou 'AR'",
       )
       .default("FR"),
     query("targetLanguage")
       .isIn(["FR", "AR"])
       .withMessage(
-        "Le paramètre 'targetLanguage' est requis et doit être 'FR' ou 'AR'"
+        "Le paramètre 'targetLanguage' est requis et doit être 'FR' ou 'AR'",
       )
       .default("AR"),
   ],
   isAuthenticate,
   validateSchemaFields,
-  ctxSuper.countByLanguages
+  ctxSuper.countByLanguages,
 );
 
 routerWord.get("/language-by-pair", verifyToken, ctxSuper.getLanguageByPair);
@@ -222,7 +222,17 @@ routerWord.get(
   [param("uuid").isUUID().withMessage("uuid doit être un UUID valide")],
   verifyToken,
   validateSchemaFields,
-  ctxSuper.getWordByUuid
+  ctxSuper.getWordByUuid,
+);
+
+routerWord.get("/themes/all", verifyToken, ctxSuper.getAllThemes);
+
+routerWord.post(
+  "/themes/dico",
+  [body("theme").isString().notEmpty().withMessage("Le thème est requis")],
+  verifyToken,
+  validateSchemaFields,
+  ctxSuper.getWordsByTheme,
 );
 
 export default routerWord;
