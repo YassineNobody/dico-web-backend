@@ -10,6 +10,8 @@ import routerLearnCategory from "./routes/learnCategory";
 import routerLearn from "./routes/learn";
 import routerFolder from "./routes/folder";
 import routerText from "./routes/textFolder";
+import routerFlashCard from "./routes/flashcard";
+import routerQuiz from "./routes/quiz";
 const app = express();
 
 function configGlobal(app: Express) {
@@ -27,6 +29,8 @@ function configRouter(app: Express) {
   app.use(`${urlApi}/learns`, routerLearn);
   app.use(`${urlApi}/folders`, routerFolder);
   app.use(`${urlApi}/text-folder`, routerText);
+  app.use(`${urlApi}/flashcard`, routerFlashCard);
+  app.use(`${urlApi}/quiz`, routerQuiz);
 }
 async function startServer(app: Express) {
   try {

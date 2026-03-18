@@ -1,8 +1,7 @@
 import { Op, Sequelize } from "sequelize";
 import Dico from "../models/dico";
-import { FlashCard, QuizQuestion } from "../interfaces/dico/quiz";
+import { QuizQuestion } from "../interfaces/dico/quiz";
 import { IUserSafe } from "../interfaces/user/user";
-
 
 export class QuizWordService {
   public async generateQuizByThemes(
@@ -106,70 +105,4 @@ export class QuizWordService {
       totalSections: Math.ceil(totalWords / limit),
     };
   }
-}
-
-export class FlashCardWordService {
-
-  public async generateFlashCards(
-    themes: string[],
-    section: number,
-    limit: number,
-    sourceLanguage: "FR" | "AR",
-    targetLanguage: "FR" | "AR",
-    user: IUserSafe
-  ) {
-
-    const normalizedThemes = themes.map(t => t.trim().toLowerCase());
-
-    const offset = (section - 1) * limit;
-
-    const totalWords = await Dico.count({
-      where: {
-        userId: user.id,
-        sourceLanguage,
-        targetLanguage,
-        themes: {
-          [Op.overlap]: normalizedThemes
-        }
-      }
-    });
-
-    const totalSections = Math.ceil(totalWords / limit);
-
-    const words = await Dico.findAll({
-      where: {
-        userId: user.id,
-        sourceLanguage,
-        targetLanguage,
-        themes: {
-          [Op.overlap]: normalizedThemes
-        }
-      },
-      attributes: [
-        "uuid",
-        "sourceWord",
-        "translationWord",
-        "wordType",
-        "themes"
-      ],
-      order: [["createdAt", "ASC"]],
-      limit,
-      offset
-    });
-
-    const cards: FlashCard[] = words.map(w => ({
-      uuid: w.uuid!,
-      sourceWord: w.sourceWord,
-      translationWord: w.translationWord,
-      wordType: w.wordType,
-      themes: w.themes
-    }));
-
-    return {
-      section,
-      totalSections,
-      cards
-    };
-  }
-
 }
