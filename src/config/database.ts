@@ -1,10 +1,8 @@
 import { Sequelize } from "sequelize";
 
-// Si tu veux que Sequelize prenne automatiquement DATABASE_URL en priorité :
 let sequelize: Sequelize;
 
 if (process.env.DATABASE_URL) {
-  // ✅ Cas où on utilise une URL complète (Neon, Render, Railway, etc.)
   sequelize = new Sequelize(process.env.DATABASE_URL, {
     dialect: "postgres",
     dialectOptions: {
@@ -16,7 +14,6 @@ if (process.env.DATABASE_URL) {
     logging: false,
   });
 } else {
-  // ✅ Cas local (variables séparées)
   const config = {
     username: process.env.DB_USERNAME || "postgres",
     password: process.env.DB_PASSWORD || "password",
